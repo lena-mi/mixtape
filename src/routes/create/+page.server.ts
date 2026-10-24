@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '$lib/supabaseAdmin'
-import { fail, redirect } from '@sveltejs/kit'
+import { error, fail, redirect } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ cookies }) => {
@@ -12,10 +12,11 @@ export const load: PageServerLoad = async ({ cookies }) => {
   }
 
   if (!tapeId) {
-    const { data: newTape } = await supabaseAdmin
+    const { data: newTape, error: insertError } = await supabaseAdmin
       .from('tapes').insert({ title: '', dedication: null }).select().single()
-    tapeId = newTape!.id
-    cookies.set('draft_tape_id', tapeId!, {
+    if (insertError || !newTape) throw error(503, 'Could not connect to database. Please try again.')
+    tapeId = newTape.id
+    cookies.set('draft_tape_id', newTape.id, {
       path: '/',
       maxAge: 60 * 60 * 24,
       httpOnly: true,
@@ -24,12 +25,14 @@ export const load: PageServerLoad = async ({ cookies }) => {
     })
   }
 
-  const [{ data: tape }, { data: tracks }] = await Promise.all([
+  const [{ data: tape, error: tapeError }, { data: tracks }] = await Promise.all([
     supabaseAdmin.from('tapes').select('*').eq('id', tapeId).single(),
     supabaseAdmin.from('tracks').select('*').eq('tape_id', tapeId).order('side').order('position'),
   ])
 
-  return { tape: tape!, tracks: tracks ?? [] }
+  if (tapeError || !tape) throw error(503, 'Could not load tape. Please try again.')
+
+  return { tape, tracks: tracks ?? [] }
 }
 
 export const actions: Actions = {
@@ -61,9 +64,7 @@ export const actions: Actions = {
     if (!storagePath) return fail(400, { error: 'Please provide a track source' })
 
     const durationSeconds = parseInt(data.get('duration_seconds') as string) || 0
-    const isGoogleDrive = sourceType === 'google_drive'
-
-    if (!isGoogleDrive && durationSeconds <= 0) return fail(422, { error: "Couldn't resolve track duration" })
+    if (durationSeconds <= 0) return fail(422, { error: "Couldn't resolve track duration" })
     if (durationSeconds > 2700) return fail(422, { error: 'Track exceeds 45-minute limit' })
 
     const { data: sideTracks } = await supabaseAdmin
@@ -73,7 +74,7 @@ export const actions: Actions = {
       .eq('side', side)
 
     const sideTotal = (sideTracks ?? []).reduce((s: number, t: any) => s + (t.duration_seconds ?? 0), 0)
-    if (!isGoogleDrive && sideTotal + durationSeconds > 2700) {
+    if (sideTotal + durationSeconds > 2700) {
       return fail(422, { error: `Side ${side.toUpperCase()} would exceed 45 minutes` })
     }
 
@@ -119,6 +120,14 @@ export const actions: Actions = {
     const title = data.get('title') as string
     if (!id || !title) return fail(400, { error: 'Missing id or title' })
     await supabaseAdmin.from('tracks').update({ title }).eq('id', id)
+  },
+
+  reorderTrack: async ({ request }) => {
+    const data = await request.formData()
+    const id = data.get('id') as string
+    const position = parseInt(data.get('position') as string)
+    if (!id || isNaN(position)) return fail(400, { error: 'Missing fields' })
+    await supabaseAdmin.from('tracks').update({ position }).eq('id', id)
   },
 
   updateCover: async ({ request, cookies }) => {
