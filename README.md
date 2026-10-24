@@ -2,7 +2,7 @@
 
 A tool for making real mixtapes — the kind with a beginning, an end, a recipient, and an expiry date. No algorithm, no account, no monthly fee.
 
-[Live demo](#https://flipandspin.vercel.app/create) · [Why we built this](#why-we-built-this) · [Roadmap](#roadmap)
+[Live demo](https://flipandspin.vercel.app/create) · [Why we built this](#why-we-built-this) · [Roadmap](#roadmap)
 
 ---
 
@@ -29,40 +29,43 @@ Flip + Spin lets you build a small, finite collection of tracks — from your ow
 
 ## Features
 
-- **Bring your own files** — use your own audio, stored in a cloud 
-- **Youtube Video embeds** — paste a track URL, get a skinnable player
-- **Cassette UI** — enjoy sceuomorphic cassette player experience
-- **Cover editor** — your own pixel-art j-card insert by image link
-- **Drag-to-reorder tracklist** — added usability
+- **Bring your own files** — paste a link to audio stored on Google Drive, Dropbox, OneDrive, or any direct `.mp3` / `.wav` / `.ogg` / `.flac` / `.m4a` URL
+- **YouTube search and links** — search for a song right in the track field, filter by version (official audio, live, cover, remix…), preview it, or paste a YouTube link
+- **Two 45-minute sides** — side A and side B, with the time left shown as you build
+- **Cassette UI** — a skeuomorphic cassette player experience
+- **J-card cover** — use any image link as the cover and drag it into position
+- **Drag-to-reorder tracklist** — rearrange tracks within a side
 - **Dedication note** — a few words printed on the insert, for the one person it's for
-- **Share by link or email** — a single UUID link, readable with no login — ressurecting peer-to-peer vibes
+- **Share by link** — a single UUID link, readable with no login — resurrecting peer-to-peer vibes
+- **Save as a .flip file** — keep a tape as a file and play it anytime in the standalone player at `/play`; dead links are marked as unavailable
 
 ## Tech stack
 
 | Layer | Tool |
 |---|---|
 | Frontend & routing | [SvelteKit](https://kit.svelte.dev/) |
-| Database & storage | [Supabase](https://supabase.com/) |
-| Scheduled expiry | Supabase `pg_cron` |
-| Email delivery | [Resend](https://resend.com/) |
+| Database | [Supabase](https://supabase.com/) |
+| Song search | [YouTube Data API](https://developers.google.com/youtube/v3) |
 | Hosting & CDN | [Vercel](https://vercel.com/) |
 
 ## How it works
 
-1. **Create** — pick your tracks from local files, Bandcamp, or SoundCloud
-2. **Design** — skin the cassette, draw a cover, write a dedication
-3. **Share** — get a unique link (`/tape/[id]`), send it by email or just paste it somewhere
-4. **Listen** — the recipient opens the link, no account required
+1. **Create** — search for songs or paste links to YouTube videos or your own audio files
+2. **Design** — add a cover image, write a title and a dedication
+3. **Share** — get a unique link (`/tape/[id]`) and send it however you like
+4. **Listen** — the recipient opens the link, no account required, and can save the tape as a `.flip` file to play later at `/play`
 
 ## [Roadmap](https://github.com/users/lena-mi/projects/5)
 
-- [x] Core stack (SvelteKit + Supabase + Resend + Vercel)
-- [x] Local file playback
-- [x] Cassette Player UI with spinning reels
-- [x] Basic cover support (pixel-art j-card)
-- [ ] Drag-to-reorder tracklist
+- [x] Core stack (SvelteKit + Supabase + Vercel)
+- [x] Playback of your own audio files from cloud links
+- [x] YouTube search
+- [x] Cassette player UI
+- [x] Cover support (j-card from an image link)
+- [x] Drag-to-reorder tracklist
 - [x] Dedication note on j-card
 - [x] Shareable read-only tape links
+- [x] `.flip` tape files and standalone player
 - [ ] Auto-expiry sweep
 
 ## Contributing
