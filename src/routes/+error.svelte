@@ -62,7 +62,7 @@
   }
 
   .error-message {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-sans);
     font-weight: 400;
     font-size: 13px;
     line-height: 16px;

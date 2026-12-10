@@ -156,7 +156,7 @@
 	}
 
 	.brand {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-sans);
 		font-weight: 700;
 		font-size: 16px;
 		line-height: 19px;
@@ -169,7 +169,7 @@
 	}
 
 	.nav-link {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-sans);
 		font-weight: 400;
 		font-size: 16px;
 		line-height: 19px;
@@ -273,7 +273,7 @@
 	}
 
 	.mobile-link {
-		font-family: 'Inter', sans-serif;
+		font-family: var(--font-sans);
 		font-weight: 500;
 		font-size: 28px;
 		line-height: 1.1;

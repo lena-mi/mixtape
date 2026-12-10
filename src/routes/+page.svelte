@@ -92,7 +92,7 @@
   .tagline {
     margin: 0;
     text-align: center;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-sans);
     font-weight: 500;
     font-size: clamp(24px, 6vw, 40px);
     line-height: 1.2;

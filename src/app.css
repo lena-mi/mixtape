@@ -3,6 +3,9 @@
    ───────────────────────────────────────── */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@400;700&family=Kalam:wght@400&family=Chivo+Mono:wght@400&family=Barlow+Condensed:wght@400&display=swap');
+@import url('general-sans.css');
+@import url('comico.css');
+
 
 :root {
   /* Spacing — base-4 scale (px value = token name × 4px) */
@@ -23,11 +26,11 @@
   --color-gray-border:    #dddddd;
   --color-gray-surface:   #d2d2d2;  /* cassette-gray bg */
   --color-tape-bg:        #E2DDD7;  /* warm linen — track input area bg */
-  --color-page-bg:        #F7F3EF;  /* warm off-white — all page backgrounds */
+  --color-page-bg:        #D2D1CA;  /* warm off-white — all page backgrounds  F7F3EF*/
 
   /* Font families */
-  --font-sans:        'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --font-handwritten: 'Caveat', cursive;
+  --font-sans:        'GeneralSans-Medium','Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-handwritten: 'Comico-Regular','Caveat', cursive;
   --font-label:       'Kalam', cursive;
   --font-mono:        'Chivo Mono', monospace;
 
@@ -81,7 +84,7 @@
 }
 
 html {
-  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'GeneralSans-Medium','Inter', 'Helvetica Neue', Arial, sans-serif;
   font-feature-settings: 'calt' 1; /* contextual alternates — Inter's ligatures */
   font-size: 16px;
   -webkit-font-smoothing: antialiased;

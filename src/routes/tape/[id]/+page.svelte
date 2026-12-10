@@ -98,7 +98,7 @@
     to   { opacity: 1; transform: translateY(0); }
   }
   .intro-heading {
-    font-family: 'Caveat', cursive;
+    font-family: var(--font-handwritten);
     font-weight: 400;
     font-size: 50px;
     line-height: 63px;
