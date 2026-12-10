@@ -20,7 +20,7 @@
   <div class="video-scrim"></div>
 
   <div class="hero-content">
-    <p class="tagline">Where has sincere<br class="mobile-break"> listening gone? <br> Make someone a tape and<br class="mobile-break"> share it peer-to-peer</p>
+    <p class="tagline">Where has sincere<br class="mobile-break"> listening gone? <br> Set the mood<br class="mobile-break"> and pass it along.</p>
     <TapeButton href="/create">Create a tape</TapeButton>
   </div>
 </div>
