@@ -255,7 +255,7 @@
     width: 185px;
     left: calc(50% - 185px / 2 + 0.5px);
     top: 0;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-handwritten);
     font-weight: 700;
     font-size: 16px;
     line-height: 19px;
@@ -269,7 +269,7 @@
     width: 242px;
     left: calc(50% - 242px / 2);
     top: 21px;
-    font-family: 'Chivo Mono', monospace;
+    font-family: var(--font-mono);
     font-weight: 400;
     font-size: 13px;
     line-height: 15px;
@@ -376,7 +376,7 @@
   }
 
   .track-status {
-    font-family: 'Chivo Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-gray-muted);
   }

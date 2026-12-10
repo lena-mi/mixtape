@@ -490,7 +490,7 @@
     font-weight: 700;
     letter-spacing: var(--tracking-3xl);
     line-height: var(--leading-tight);
-    font-family: inherit;
+    font-family: var(--font-handwritten);
     border: none;
     background: transparent;
     outline: none;

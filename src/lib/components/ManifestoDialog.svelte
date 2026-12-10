@@ -126,7 +126,7 @@
     width: 600px;
     left: 160px;
     top: 140px;
-    font-family: 'Chivo Mono', monospace;
+    font-family: var(--font-mono);
     font-style: normal;
     font-weight: 400;
     font-size: 24px;

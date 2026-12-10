@@ -36,7 +36,7 @@
     padding: 14px 32px;
     background: var(--bg);
     color: var(--fg);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-sans);
     font-weight: 400;
     font-size: 16px;
     letter-spacing: 0.05em;

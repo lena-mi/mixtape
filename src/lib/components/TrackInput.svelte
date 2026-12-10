@@ -804,7 +804,7 @@
   /* ── Filled: track display + action buttons ── */
 
   .filled-text {
-    font-family: 'Caveat', cursive;
+    font-family: var(--font-handwritten);
     font-size: 18px;
     font-weight: 400;
     letter-spacing: 0;
