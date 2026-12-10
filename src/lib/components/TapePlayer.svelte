@@ -246,19 +246,20 @@
 <style>
   .tape-header {
     position: relative;
-    height: 40px;
-    margin-bottom: 7px;
+    height: min-content;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
   }
 
   .tape-title {
     position: absolute;
-    width: 185px;
-    left: calc(50% - 185px / 2 + 0.5px);
+    width: 100%;
+    /*left: calc(50% - 185px / 2 + 0.5px);*/
     top: 0;
     font-family: var(--font-handwritten);
     font-weight: 700;
-    font-size: 16px;
-    line-height: 19px;
+    font-size: 1.5rem;
+    line-height: 1.5rem;
     text-align: center;
     color: #000000;
     margin: 0;
@@ -266,13 +267,12 @@
 
   .tape-dedication {
     position: absolute;
-    width: 242px;
-    left: calc(50% - 242px / 2);
-    top: 21px;
+    width: 100%;
+    top: 1.5rem;
     font-family: var(--font-mono);
     font-weight: 400;
-    font-size: 13px;
-    line-height: 15px;
+    font-size: 0.75rem;
+    line-height: 1rem;
     text-align: center;
     color: #000000;
     font-style: normal;
@@ -280,7 +280,7 @@
   }
 
   .cassette-container {
-    margin: 0 auto 20px;
+    margin: 0 auto 1.25rem;
     max-width: 600px;
     display: flex;
     justify-content: center;
@@ -305,8 +305,8 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 470px;
-    height: 286px;
+    width: 94%;
+    height: 89%;
     object-fit: cover;
     mix-blend-mode: multiply;
   }
@@ -330,14 +330,16 @@
   }
 
   .side-tracks {
+    font-family: var(--font-handwritten);
     display: flex;
     flex-direction: column;
     gap: 2px;
   }
 
   .side-label {
+    font-family: var(--font-mono);
     margin: 0 0 var(--space-1) var(--space-3);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 700;
     letter-spacing: var(--tracking-xs);
     text-transform: uppercase;
@@ -363,10 +365,8 @@
   }
 
   .track-number {
-    font-size: var(--text-sm);
-    letter-spacing: var(--tracking-sm);
     color: var(--color-gray-muted);
-    min-width: var(--space-6);
+    min-width: var(--space-5);
   }
 
   .track-title {
