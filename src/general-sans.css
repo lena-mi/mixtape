@@ -6,28 +6,27 @@
 * URL: https://www.fontshare.com/src/lib/assets/fonts/general-sans
 * © 2026 Indian Type Foundry
 *
-* General Sans Extralight 
-* General Sans ExtralightItalic 
-* General Sans Light 
-* General Sans LightItalic 
-* General Sans Regular 
-* General Sans Italic 
-* General Sans Medium 
-* General Sans MediumItalic 
-* General Sans Semibold 
-* General Sans SemiboldItalic 
-* General Sans Bold 
-* General Sans BoldItalic 
+* General Sans Extralight
+* General Sans ExtralightItalic
+* General Sans Light
+* General Sans LightItalic
+* General Sans Regular
+* General Sans Italic
+* General Sans Medium
+* General Sans MediumItalic
+* General Sans Semibold
+* General Sans SemiboldItalic
+* General Sans Bold
+* General Sans BoldItalic
 * General Sans Variable (Variable font)
 * General Sans VariableItalic (Variable font)
-
 *
 */
 
 @font-face {
   font-family: 'GeneralSans';
-  src: url('../src/lib/assets/fonts/GeneralSans-Variable.woff') format('woff');
-  font-weight: 200 700;
+  src: url('../src/lib/assets/fonts/GeneralSans-Medium.woff') format('woff');
+  font-weight: 400;
   font-display: swap;
   font-style: normal;
 }
@@ -174,4 +173,3 @@
   font-display: swap;
   font-style: italic;
 }
-

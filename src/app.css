@@ -5,6 +5,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@400;700&family=Kalam:wght@400&family=Fragment+Mono:wght@400&family=Barlow+Condensed:wght@400&display=swap');
 @import url('general-sans.css');
 @import url('comico.css');
+@import url('zodiak.css');
 
 
 :root {
@@ -29,10 +30,11 @@
   --color-page-bg:        #D2D1CA;  /* warm off-white — all page backgrounds  F7F3EF*/
 
   /* Font families */
-  --font-sans:        'GeneralSans-Medium','Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans:        'GeneralSans','Inter', 'Helvetica Neue', Arial, sans-serif;
   --font-handwritten: 'Comico-Regular','Caveat', cursive;
   --font-label:       'Kalam', cursive;
   --font-mono:        'Fragment Mono', monospace;
+  --font-serif:       'Zodiak', serif;
 
   /* Typography — font sizes (rem, base 16px) */
   --text-xs:   0.75rem;   /* 12px */
@@ -84,7 +86,8 @@
 }
 
 html {
-  font-family: 'GeneralSans-Medium','Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 400;
   font-feature-settings: 'calt' 1; /* contextual alternates — Inter's ligatures */
   font-size: 1rem;
   -webkit-font-smoothing: antialiased;

@@ -157,7 +157,6 @@
 
 	.brand {
 		font-family: var(--font-sans);
-		font-weight: 700;
 		font-size: 16px;
 		line-height: 19px;
 		letter-spacing: 0.05em;
@@ -170,8 +169,7 @@
 
 	.nav-link {
 		font-family: var(--font-sans);
-		font-weight: 400;
-		font-size: 16px;
+		font-size: 1rem;
 		line-height: 19px;
 		letter-spacing: 0.05em;
 		text-transform: uppercase;
@@ -189,7 +187,6 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 4px;
-		font-weight: 700;
 	}
 
 	.nav-new::before {

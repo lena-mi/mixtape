@@ -20,12 +20,13 @@
   <div class="video-scrim"></div>
 
   <div class="hero-content">
-    <p class="tagline">Where has sincere<br class="mobile-break"> listening gone? <br> Set the mood<br class="mobile-break"> and pass it along.</p>
+    <p class="tagline">Where has <span>sincere</span><br class="mobile-break"><span> listening</span> gone?<br> Set the mood<br class="mobile-break"> and pass it along.</p>
     <TapeButton href="/create">Create a tape</TapeButton>
   </div>
 </div>
 
 <style>
+
   .landing {
     position: relative;
     width: 100%;
@@ -33,6 +34,8 @@
     margin-top: calc(-1 * var(--header-h));
     background: #EDEBE3;
     overflow: hidden;
+    touch-action: none;
+    overscroll-behavior: none;
   }
 
   .landing::after {
@@ -63,9 +66,9 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 100vh;
-    height: 100vw;
-    transform: translate(-50%, -50%) rotate(270deg);
+    width: 100vw;
+    height: 100vh !important;
+    transform: translate(-50%, -50%);
     object-fit: cover;
   }
 
@@ -82,7 +85,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: min(700px, 88vw);
+    width: min(88vw, 98vw);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -92,13 +95,15 @@
   .tagline {
     margin: 0;
     text-align: center;
-    font-family: var(--font-sans);
-    font-weight: 500;
-    font-size: clamp(24px, 6vw, 40px);
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 8vw, 4rem);
     line-height: 1.2;
     color: #f7f4ec;
     letter-spacing: -0.03em;
-    /*text-transform: uppercase;*/
+  }
+
+  .tagline span {
+    font-family: var(--font-handwritten);
   }
 
   .mobile-break {

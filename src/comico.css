@@ -12,11 +12,8 @@
 */
 @font-face {
   font-family: 'Comico-Regular';
-  src: url('../src/lib/assets/fonts/Comico-Regular.woff2') format('woff2'),
-       url('../src/lib/assets/fonts/Comico-Regular.woff') format('woff'),
-       url('../src/lib/assets/fonts/Comico-Regular.ttf') format('truetype');
+  src: url('../src/lib/assets/fonts/Comico-Regular.woff') format('woff');
   font-weight: 400;
   font-display: swap;
   font-style: normal;
 }
-
