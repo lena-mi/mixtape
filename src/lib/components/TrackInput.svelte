@@ -8,6 +8,7 @@
 
   let {
     index,
+    side,
     oncommit,
     onrename,
     initialState = 'idle',
@@ -16,6 +17,7 @@
     sideRemaining = Infinity,
   }: {
     index: number
+    side: 'a' | 'b'
     oncommit?: (url: string, hint?: CommitHint) => Promise<{ title: string }>
     onrename?: (newTitle: string) => Promise<void>
     initialState?: TrackState
@@ -329,7 +331,7 @@
       class:is-error={trackState === 'error'}
       class:is-processing={trackState === 'processing' || trackState === 'probing' || trackState === 'searching'}
     >
-      <span class="track-label">{index}:</span>
+      <span class="track-label">{index}{side}:</span>
 
       {#if trackState === 'idle' || trackState === 'error' || trackState === 'choosing'}
         <input
@@ -339,9 +341,18 @@
           onkeydown={handleUrlKeydown}
           onblur={handleUrlBlur}
           placeholder="Search a song or paste a link"
-          aria-label="Search for a song or paste a link for track {index}"
+          aria-label="Search for a song or paste a link for track {index}{side}"
           aria-invalid={trackState === 'error'}
         />
+        {#if url.trim() && !looksLikeLink(url) && trackState !== 'choosing'}
+          <button
+            class="search-hint"
+            type="button"
+            aria-label="Start search"
+            onpointerdown={(event) => event.preventDefault()}
+            onclick={confirm}
+          >↵ Enter</button>
+        {/if}
 
       {:else if trackState === 'processing' || trackState === 'probing' || trackState === 'searching'}
         <div class="processing-fill" aria-label="Loading…" aria-busy="true"></div>
@@ -484,11 +495,19 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
-    background: var(--color-tape-bg);
-    border-bottom: 1.5px solid transparent;
+    padding: var(--space-4) var(--space-2) var(--space-2) 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2 C 65 3.1, 140 6.4, 215 4.2 C 255 3.1, 282 5.4, 299 4.5' stroke='%232e2a25' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 100% 6px;
+
     transition: border-bottom-color 0.15s;
     min-width: 0;
+  }
+  .track-field:focus{
+    outline: none;
+    /* Slightly darker, double-stroked or thicker ink on focus */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2 C 65 3.1, 140 6.4, 215 4.2 C 255 3.1, 282 5.4, 299 4.5 M4 6.5 C 90 5.5, 190 3.8, 296 5.8' stroke='%231f1c18' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 
   .track-field.is-idle,
@@ -748,6 +767,27 @@
     color: var(--color-black);
     outline: none;
     min-width: 0;
+  }
+
+  .search-hint {
+    flex-shrink: 0;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-gray-border);
+    border-radius: var(--radius-md);
+    background: var(--color-white);
+    color: var(--color-gray-secondary);
+    font: inherit;
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-xs);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .search-hint:hover,
+  .search-hint:focus-visible {
+    border-color: var(--color-black);
+    color: var(--color-black);
   }
 
   /* ── Processing/probing: shimmer ── */

@@ -6,6 +6,8 @@
   import type { CommitHint } from '$lib/utils/audioUrl'
   import { extractVideoId, formatDuration } from '$lib/utils/audioUrl'
   import cassette from '$lib/assets/Casette-empty.png'
+  import sideAImage from '$lib/assets/img/side-a.webp'
+  import sideBImage from '$lib/assets/img/side-b.webp'
 
   const SIDE_LIMIT = 2700
 
@@ -349,7 +351,7 @@
       type="text"
       bind:value={tapeTitle}
       onblur={saveTape}
-      placeholder="Tape title"
+      placeholder="A tape titled..."
       aria-label="Tape title"
     />
     <input
@@ -357,7 +359,7 @@
       type="text"
       bind:value={tapeDedication}
       onblur={saveTape}
-      placeholder="For someone special…"
+      placeholder="...add a note... "
       aria-label="Dedication"
     />
   </header>
@@ -404,7 +406,11 @@
       {@const remaining = SIDE_LIMIT - sideSeconds}
       <div class="side-group">
         <div class="side-header">
-          <p class="side-label">Side {side.toUpperCase()}</p>
+          <img
+            class="side-label-image"
+            src={side === 'a' ? sideAImage : sideBImage}
+            alt="Side {side.toUpperCase()}"
+          />
           <span class="side-time" class:near-full={remaining < 120}>
             {#if remaining < 120}
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -434,6 +440,7 @@
                 <div class="slot-input">
                   <TrackInput
                     index={i + 1}
+                    {side}
                     initialState={slot.savedTitle ? 'filled' : 'idle'}
                     initialTitle={slot.savedTitle ?? ''}
                     initialUrl={slot.savedUrl ?? ''}
@@ -485,40 +492,51 @@
     gap: var(--space-1);
   }
 
+  .tape-title,
+  .tape-dedication {
+    width: 100%;
+    border: none;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2 C 65 3.1, 140 6.4, 215 4.2 C 255 3.1, 282 5.4, 299 4.5' stroke='%232e2a25' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 100% 6px;
+    outline: none;
+    padding: var(--space-4) var(--space-2) var(--space-2) 0;
+  }
+
+  .tape-title:focus,
+  .tape-dedication:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2 C 65 3.1, 140 6.4, 215 4.2 C 255 3.1, 282 5.4, 299 4.5 M4 6.5 C 90 5.5, 190 3.8, 296 5.8' stroke='%231f1c18' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+
+  .tape-title:hover,
+  .tape-dedication:hover {
+    background-color: rgb(0 0 0 / 0.02);
+  }
+
   .tape-title {
     font-size: var(--text-3xl);
     font-weight: 700;
     letter-spacing: var(--tracking-3xl);
     line-height: var(--leading-tight);
     font-family: var(--font-handwritten);
-    border: none;
-    background: transparent;
-    outline: none;
-    width: 100%;
     color: var(--color-black);
-    padding: 0;
   }
 
   .tape-title::placeholder {
-    color: var(--color-gray-border);
+    color: #362F2333;
   }
 
   .tape-dedication {
     font-size: var(--text-base);
     letter-spacing: var(--tracking-base);
-    color: var(--color-gray-secondary);
-    font-style: italic;
+    color: var(--color-black);
     font-family: inherit;
-    border: none;
-    background: transparent;
-    outline: none;
-    width: 100%;
-    padding: 0;
   }
 
   .tape-dedication::placeholder {
-    color: var(--color-gray-border);
-    font-style: italic;
+    color: #362F2355;
   }
 
   .cassette-preview {
@@ -584,36 +602,36 @@
   }
 
   .side-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    position: relative;
+    width: 100%;
   }
 
-  .side-label {
-    font-family: var(--font-label);
-    font-weight: 400;
-    font-size: 17px;
-    line-height: 27px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--color-black);
+  .side-label-image {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .side-time {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    transform: translateY(-50%);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-xs);
-    color: var(--color-gray-muted);
+    color: var(--color-black);
     display: flex;
     align-items: center;
     gap: 4px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    background: rgb(255 255 255 / 0.72);
   }
 
   .side-time.near-full {
-    background: #ebebeb;
+    background: rgb(255 255 255 / 0.88);
     color: var(--color-gray-secondary);
-    padding: 3px var(--space-2);
-    border-radius: var(--radius-md);
   }
 
   .side-content {
