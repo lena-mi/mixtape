@@ -1,5 +1,6 @@
 <script lang="ts">
   import bgLoopVideo from '$lib/assets/bg_loop_web.mp4'
+	import MetallicButton from '$lib/components/MetallicButton.svelte';
   import TapeButton from '$lib/components/TapeButton.svelte'
 </script>
 
@@ -20,8 +21,8 @@
   <div class="video-scrim"></div>
 
   <div class="hero-content">
-    <p class="tagline">Where has <span>sincere</span><br class="mobile-break"><span> listening</span> gone?<br> Set the mood<br class="mobile-break"> and pass it along.</p>
-    <TapeButton href="/create">Create a tape</TapeButton>
+    <p class="tagline">Where has <span>sincere </span><br class="mobile-break"><span> listening</span> gone?<br> Set the mood<br class="mobile-break"> and pass it along.</p>
+    <a href="/create"><MetallicButton>Create a tape</MetallicButton></a>
   </div>
 </div>
 
@@ -96,6 +97,7 @@
     margin: 0;
     text-align: center;
     font-family: var(--font-serif);
+    font-weight: 500;
     font-size: clamp(2.5rem, 8vw, 4rem);
     line-height: 1.2;
     color: #f7f4ec;
@@ -104,6 +106,7 @@
 
   .tagline span {
     font-family: var(--font-handwritten);
+    margin-left: 1rem;
   }
 
   .mobile-break {

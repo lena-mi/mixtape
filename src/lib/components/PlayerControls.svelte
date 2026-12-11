@@ -50,22 +50,18 @@
     align-items: center;
   }
 
-  .play-wrap {
-    margin-top: 4px;
-  }
-
-  /* 2px between the three metallic control buttons */
+  /* 0.25rem between the three metallic control buttons */
   .controls :global(.metallic-btn) {
-    margin-left: 4px;
+    margin-left: 0.25rem;
   }
 
-  /* 8px gap between red button and rewind */
+  /* 0.5rem gap between red button and rewind */
   .controls :global(.prev-btn) {
-    margin-left: 8px;
+    margin-left: 0.5rem;
   }
 
-  /* 20px gap before switch side */
+  /* 1.25rem gap before switch side */
   .controls :global(.switch-btn) {
-    margin-left: 20px;
+    margin-left: 1.25rem;
   }
 </style>
