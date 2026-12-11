@@ -1,7 +1,7 @@
 <script lang="ts">
-  import bgLoopVideo from '$lib/assets/bg_loop_web.mp4'
-	import MetallicButton from '$lib/components/MetallicButton.svelte';
-  import TapeButton from '$lib/components/TapeButton.svelte'
+  import bgLoopVideo from '$lib/assets/bg_loop_web.mp4';
+  import MetallicButton from '$lib/components/MetallicButton.svelte';
+  import TapeButton from '$lib/components/TapeButton.svelte';
 </script>
 
 <svelte:head>
@@ -22,12 +22,23 @@
 
   <div class="hero-content">
     <p class="tagline">Where has <span>sincere </span><br class="mobile-break"><span> listening</span> gone?<br> Set the mood<br class="mobile-break"> and pass it along.</p>
-    <a href="/create"><MetallicButton>Create a tape</MetallicButton></a>
+    <div class="rec-line">
+      <label for="new-tape-name">name your tape:</label>
+      <div>
+        <span class="input-wrap">
+          <input 
+            type="text"
+            id="new-tape-name"
+            name="new-tape-name"
+          />
+        </span>
+        <a href="/create"><MetallicButton>REC ●</MetallicButton></a>
+      </div>
+    </div>
   </div>
 </div>
 
 <style>
-
   .landing {
     position: relative;
     width: 100%;
@@ -111,6 +122,93 @@
 
   .mobile-break {
     display: none;
+  }
+
+  .rec-line {
+    width: 100%;
+    max-width: 45rem;
+  }
+
+  .rec-line > div:first-of-type {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .rec-line label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-family: var(--font-mono);
+    color: #EDEBE3;
+    transition: color 0.2s ease;
+  }
+
+  /* Highlights the label right above it when focused */
+  .rec-line:focus-within label {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    aspect-ratio: 1253 / 140;
+    background-image: url("$lib/assets/img/paper-input.webp");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    cursor: text;
+
+    /* Paper + text rotate together */
+    transform: rotate(-1.3deg);
+    transition: filter 0.25s ease, transform 0.25s ease;
+  }
+
+  .input-wrap:hover {
+    filter: brightness(1.03);
+    transform: rotate(-0.3deg);
+  }
+
+  .input-wrap:has(input:focus-visible) {
+    filter: brightness(1.07);
+    transform: rotate(0deg);
+  }
+
+  .input-wrap input {
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+    border: none;
+    box-sizing: border-box;
+    font-family: var(--font-handwritten);
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
+    color: #1f1c18;
+    padding: 0 3.5%;
+    caret-color: #000;
+  }
+
+  .input-wrap input::placeholder {
+    color: rgba(31, 28, 24, 0.45);
+    font-style: italic;
+  }
+
+  .input-wrap input:focus-visible {
+    outline: none;
+  }
+
+  .input-wrap input:not(:focus):hover {
+    cursor: pointer;
+  }
+
+  @media (forced-colors: active) {
+    .input-wrap input:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  .rec-line a {
+    flex-shrink: 0;
   }
 
   @media (max-width: 949px) {

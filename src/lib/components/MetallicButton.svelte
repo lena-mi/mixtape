@@ -47,7 +47,7 @@
     justify-content: center;
     bottom: 0rem;
     height: 3rem;
-    padding: 0rem 1.25rem 0.5rem 1.25rem;
+    padding: 0rem 1rem 0.5rem 1rem;
     border: none;
     background: none;
     cursor: pointer;
