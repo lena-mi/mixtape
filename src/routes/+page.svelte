@@ -2,6 +2,8 @@
   import bgLoopVideo from '$lib/assets/bg_loop_web.mp4';
   import MetallicButton from '$lib/components/MetallicButton.svelte';
   import TapeButton from '$lib/components/TapeButton.svelte';
+
+  let tapeName = $state('');
 </script>
 
 <svelte:head>
@@ -30,9 +32,12 @@
             type="text"
             id="new-tape-name"
             name="new-tape-name"
+            bind:value={tapeName}
           />
         </span>
-        <a href="/create"><MetallicButton>REC ●</MetallicButton></a>
+        <a href={tapeName.trim() ? `/create?title=${encodeURIComponent(tapeName.trim())}` : '/create'}>
+          <MetallicButton>REC ●</MetallicButton>
+        </a>
       </div>
     </div>
   </div>

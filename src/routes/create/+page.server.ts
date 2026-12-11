@@ -2,7 +2,7 @@ import { supabaseAdmin } from '$lib/supabaseAdmin'
 import { error, fail, redirect } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
 
-export const load: PageServerLoad = async ({ cookies }) => {
+export const load: PageServerLoad = async ({ cookies, url }) => {
   let tapeId = cookies.get('draft_tape_id')
 
   if (tapeId) {
@@ -23,6 +23,15 @@ export const load: PageServerLoad = async ({ cookies }) => {
       sameSite: 'lax',
       secure: true,
     })
+  }
+
+  const requestedTitle = url.searchParams.get('title')
+  if (requestedTitle !== null) {
+    const { error: titleError } = await supabaseAdmin
+      .from('tapes')
+      .update({ title: requestedTitle })
+      .eq('id', tapeId)
+    if (titleError) throw error(503, 'Could not set tape title. Please try again.')
   }
 
   const [{ data: tape, error: tapeError }, { data: tracks }] = await Promise.all([
