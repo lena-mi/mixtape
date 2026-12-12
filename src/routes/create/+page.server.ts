@@ -159,12 +159,28 @@ export const actions: Actions = {
   share: async ({ request, cookies }) => {
     const data = await request.formData()
     const tapeId = (data.get('tape_id') as string) || cookies.get('draft_tape_id')
+    const title = (data.get('title') as string | null)?.trim() ?? ''
     if (!tapeId) return fail(400, { error: 'No active tape' })
+    if (!title) return fail(422, { error: 'Add a title before sharing your tape' })
 
-    const { data: tracks } = await supabaseAdmin
+    const { error: titleError } = await supabaseAdmin
+      .from('tapes')
+      .update({ title })
+      .eq('id', tapeId)
+    if (titleError) {
+      console.error('[share] could not save tape title:', titleError.message)
+      return fail(500, { error: 'Could not save your tape title. Please try again.' })
+    }
+
+    const { data: tracks, error: tracksError } = await supabaseAdmin
       .from('tracks')
       .select('side, duration_seconds')
       .eq('tape_id', tapeId)
+    if (tracksError) {
+      console.error('[share] could not load tracks:', tracksError.message)
+      return fail(500, { error: 'Could not validate your tracks. Please try again.' })
+    }
+    if (!tracks?.length) return fail(422, { error: 'Add at least one track before sharing your tape' })
 
     const sum = (s: string) =>
       (tracks ?? [])

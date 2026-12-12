@@ -198,6 +198,9 @@
 
   const sideASeconds = $derived(slotsA.reduce((s, slot) => s + (slot.savedDuration ?? 0), 0))
   const sideBSeconds = $derived(slotsB.reduce((s, slot) => s + (slot.savedDuration ?? 0), 0))
+  const canShare = $derived(
+    tapeTitle.trim().length > 0 && [...slotsA, ...slotsB].some(slot => Boolean(slot.trackId))
+  )
 
   function probeYtDuration(videoId: string): Promise<number> {
     return new Promise((resolve, reject) => {
@@ -627,7 +630,11 @@
   <footer class="page-footer">
     <form method="POST" action="?/share">
       <input type="hidden" name="tape_id" value={data.tape.id} />
-      <button type="submit" class="btn btn-primary">Share this tape →</button>
+      <input type="hidden" name="title" value={tapeTitle} />
+      <button type="submit" class="share-btn" disabled={!canShare}>
+        <span>Share this tape</span>
+        <span aria-hidden="true">→</span>
+      </button>
     </form>
   </footer>
 </main>
@@ -636,7 +643,7 @@
   .page {
     max-width: calc(500px + 2 * var(--space-6));
     margin: 0 auto;
-    padding: var(--space-8) var(--space-6);
+    padding: var(--space-8) var(--space-6) calc(7rem + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
@@ -736,7 +743,15 @@
     color: var(--color-black);
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
     cursor: pointer;
-    transition: background-color 0.15s;
+    opacity: 0;
+    visibility: hidden;
+    transition: background-color 0.15s, opacity 0.15s, visibility 0.15s;
+  }
+
+  .cassette-frame:hover .cover-edit-btn,
+  .cover-edit-btn:focus-visible {
+    opacity: 1;
+    visibility: visible;
   }
 
   .cover-edit-btn span{
@@ -750,6 +765,13 @@
   .cover-edit-btn:focus-visible {
     outline: 2px solid var(--color-white);
     outline-offset: -4px;
+  }
+
+  @media (hover: none) {
+    .cover-edit-btn {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 
   .cover-img {
@@ -1008,6 +1030,54 @@
   }
 
   .page-footer {
-    display: flex;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+  }
+
+  .share-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 3.5rem;
+    padding: 1rem  1rem;
+    border: 0;
+    background: #3C3B39;
+    color: var(--color-white);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-sm);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+  }
+
+  .share-btn:hover {
+    filter: brightness(1.2);
+  }
+
+  .share-btn:disabled {
+    filter: none;
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .share-btn:active:not(:disabled) {
+    transform: translateY(0.25rem);
+  }
+
+  .share-btn:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 480px) {
+    .share-btn {
+      min-height: 3.25rem;
+      padding-inline: 1.25rem;
+    }
   }
 </style>
