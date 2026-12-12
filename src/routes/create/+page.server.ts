@@ -3,12 +3,24 @@ import { error, fail, redirect } from '@sveltejs/kit'
 import type { Actions, PageServerLoad } from './$types'
 
 export const load: PageServerLoad = async ({ cookies, url }) => {
-  let tapeId = cookies.get('draft_tape_id')
+  const requestedEditId = url.searchParams.get('edit')
+  let tapeId = requestedEditId ?? cookies.get('draft_tape_id')
 
   if (tapeId) {
     const { data: existing } = await supabaseAdmin
       .from('tapes').select('id').eq('id', tapeId).single()
-    if (!existing) tapeId = undefined
+    if (!existing) {
+      if (requestedEditId) throw error(404, 'Tape not found')
+      tapeId = undefined
+    } else if (requestedEditId) {
+      cookies.set('draft_tape_id', existing.id, {
+        path: '/',
+        maxAge: 60 * 60 * 24,
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: true,
+      })
+    }
   }
 
   if (!tapeId) {
@@ -199,6 +211,6 @@ export const actions: Actions = {
     }
 
     cookies.delete('draft_tape_id', { path: '/' })
-    redirect(303, `/tape/${tapeId}`)
+    redirect(303, `/tape/${tapeId}?shared=true`)
   },
 }

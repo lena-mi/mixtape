@@ -483,6 +483,12 @@
         />
       {/if}
       <button
+        class="cover-open-area"
+        type="button"
+        onclick={openCoverDialog}
+        aria-label={coverUrl ? 'Edit J-card image' : 'Add J-card image'}
+      ></button>
+      <button
         class="cover-edit-btn"
         type="button"
         onclick={openCoverDialog}
@@ -743,15 +749,22 @@
     color: var(--color-black);
     clip-path: polygon(100% 0, 100% 100%, 0 100%);
     cursor: pointer;
-    opacity: 0;
-    visibility: hidden;
-    transition: background-color 0.15s, opacity 0.15s, visibility 0.15s;
+    transition: background-color 0.15s;
   }
 
-  .cassette-frame:hover .cover-edit-btn,
-  .cover-edit-btn:focus-visible {
-    opacity: 1;
-    visibility: visible;
+  .cover-open-area {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .cassette-frame:hover .cover-edit-btn {
+    background: rgb(163, 123, 207);
   }
 
   .cover-edit-btn span{
@@ -765,13 +778,6 @@
   .cover-edit-btn:focus-visible {
     outline: 2px solid var(--color-white);
     outline-offset: -4px;
-  }
-
-  @media (hover: none) {
-    .cover-edit-btn {
-      opacity: 1;
-      visibility: visible;
-    }
   }
 
   .cover-img {
