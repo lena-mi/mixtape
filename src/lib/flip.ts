@@ -203,7 +203,7 @@ export function flipFilename(title: string): string {
   return `${base || 'mixtape'}.flip`
 }
 
-// Plain download: the browser's own settings decide whether a "Save as" dialog appears
+// Let the browser handle the download; its settings determine whether a Save As dialog appears.
 export async function saveFlip(tape: PlayerTape): Promise<void> {
   const filename = flipFilename(tape.title)
   const text = await encodeFlip(tape)

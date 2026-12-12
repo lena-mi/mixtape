@@ -2,33 +2,53 @@
   import type { PageData } from './$types'
   import cassette from '$lib/assets/Casette-empty.png'
   import { fly } from 'svelte/transition'
-  import { cubicIn } from 'svelte/easing'
+  import { cubicIn, cubicOut } from 'svelte/easing'
+  import { onMount } from 'svelte'
   import TapeButton from '$lib/components/TapeButton.svelte'
   import TapePlayer from '$lib/components/TapePlayer.svelte'
   import { tapeFromDb } from '$lib/tape'
   import { saveFlip } from '$lib/flip'
   import { page } from '$app/state'
-
   let { data }: { data: PageData } = $props()
 
   const shared = page.url.searchParams.get('shared') === 'true'
   let intro = $state(shared || page.url.searchParams.get('skip_intro') !== 'true')
   let saving = $state(false)
   let saveError = $state('')
-  let copied = $state(false)
+  let confirmation = $state('')
+  let confirmationTimeout: ReturnType<typeof setTimeout>
+  let prefersReducedMotion = $state(false)
   let copyError = $state('')
   const tape = $derived(tapeFromDb(data.tape, data.tracks))
+
+  onMount(() => {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const updateMotionPreference = () => {
+      prefersReducedMotion = motionPreference.matches
+    }
+
+    updateMotionPreference()
+    motionPreference.addEventListener('change', updateMotionPreference)
+    return () => motionPreference.removeEventListener('change', updateMotionPreference)
+  })
 
   function showPlayer() {
     intro = false
   }
 
+  function showConfirmation(message: string) {
+    confirmation = message
+    clearTimeout(confirmationTimeout)
+    confirmationTimeout = setTimeout(() => {
+      confirmation = ''
+    }, 2000)
+  }
+
   async function copyLink() {
     copyError = ''
-    copied = false
     try {
       await navigator.clipboard.writeText(`${window.location.origin}/tape/${data.tape.id}`)
-      copied = true
+      showConfirmation('Link copied')
     } catch (e) {
       console.error('[tape] could not copy link', e)
       copyError = 'Couldn’t copy the link. Please copy it from your browser’s address bar.'
@@ -74,11 +94,8 @@
         </div>
       </div>
       <div class="ready-actions">
-        <TapeButton href="/create?edit={data.tape.id}" background="#d7d4ce" color="#000000" style="padding: 10px 20px; font-size: 13px;">
-          Back to edit
-        </TapeButton>
-        <TapeButton onclick={copyLink} background="#d7d4ce" color="#000000" style="position: relative; padding: 10px 30px 10px 20px; font-size: 13px;">
-          {copied ? 'Link copied ✓' : 'Copy link'}
+        <a class="ready-action" href="/create?edit={data.tape.id}">&lt;&lt; back to edit</a>
+        <button class="ready-action" type="button" onclick={copyLink}>
           <svg
             width="14"
             height="14"
@@ -89,18 +106,17 @@
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
-            style="position: absolute; top: 5px; right: 6px;"
+            class="copy-link-icon"
           >
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
           </svg>
-        </TapeButton>
-        <TapeButton onclick={save} background="#d7d4ce" color="#000000" style="padding: 10px 20px; font-size: 13px;">
+          Copy link
+        </button>
+        <button class="ready-action" type="button" onclick={save} disabled={saving}>
           {saving ? 'Exporting…' : 'Export .flip'}
-        </TapeButton>
-        <TapeButton onclick={showPlayer} background="#d93628" color="#ffffff" style="padding: 10px 24px; font-size: 13px;">
-          Listen →
-        </TapeButton>
+        </button>
+        <button class="ready-action" type="button" onclick={showPlayer}>Listen</button>
       </div>
       {#if copyError}
         <p class="save-error" role="alert">{copyError}</p>
@@ -153,6 +169,16 @@
   </div>
 </main>
 
+{#if confirmation}
+  <div
+    class="copy-confirmation"
+    role="status"
+    aria-live="polite"
+    in:fly={{ y: prefersReducedMotion ? 0 : 20, duration: prefersReducedMotion ? 0 : 240, easing: cubicOut }}
+    out:fly={{ y: prefersReducedMotion ? 0 : 12, duration: prefersReducedMotion ? 0 : 180, easing: cubicIn }}
+  ><span aria-hidden="true">✓</span> {confirmation}</div>
+{/if}
+
 <style>
   /* Intro */
 
@@ -165,7 +191,7 @@
     align-items: center;
     justify-content: center;
     gap: 20px;
-    background: #F7F3EF;
+    background: #CFCBCA;
     z-index: 1001;
     animation: intro-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -208,6 +234,60 @@
     justify-content: center;
     gap: var(--space-3);
     margin-top: 0.5rem;
+  }
+
+  .ready-action {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+    padding: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: #3c3b3918;
+    color: #3c3b39cc;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-xs);
+    text-decoration: none;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+  }
+
+  .ready-action:hover:not(:disabled),
+  .ready-action:focus-visible {
+    background: #3c3b3930;
+    color: var(--color-black);
+  }
+
+  .ready-action:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  .copy-link-icon {
+    flex-shrink: 0;
+  }
+
+  .copy-confirmation {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+    z-index: 1100;
+    transform: translateX(-50%);
+    padding: var(--space-2) var(--space-4);
+    border-radius: 999px;
+    background: var(--color-black);
+    color: var(--color-white);
+    font: 500 var(--text-sm) / var(--leading-tight) var(--font-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 16px #0003;
   }
 
   .intro-cassette-wrap {

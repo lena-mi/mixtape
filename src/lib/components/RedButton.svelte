@@ -3,10 +3,12 @@
     onclick,
     disabled = false,
     isPlaying = false,
+    'aria-label': ariaLabel = 'Play',
   }: {
     onclick?: () => void
     disabled?: boolean
     isPlaying?: boolean
+    'aria-label'?: string
   } = $props()
 
   import playSvg from '$lib/assets/icons/play.svg?raw'
@@ -23,7 +25,7 @@
   class:is-playing={isPlaying}
   {onclick}
   {disabled}
-  aria-label="Play"
+  aria-label={ariaLabel}
   onpointerdown={down}
   onpointerup={up}
   onpointerleave={up}
