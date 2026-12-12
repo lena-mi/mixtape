@@ -351,7 +351,7 @@
             aria-label="Start search"
             onpointerdown={(event) => event.preventDefault()}
             onclick={confirm}
-          >↵ Enter</button>
+          >↵Enter</button>
         {/if}
 
       {:else if trackState === 'processing' || trackState === 'probing' || trackState === 'searching'}
@@ -495,7 +495,9 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-4) var(--space-2) var(--space-2) 0;
+    box-sizing: border-box;
+    height: 3.75rem;
+    padding: var(--space-4) var(--space-2) var(--space-4) 0;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2 C 65 3.1, 140 6.4, 215 4.2 C 255 3.1, 282 5.4, 299 4.5' stroke='%232e2a25' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: left bottom;
@@ -771,11 +773,12 @@
 
   .search-hint {
     flex-shrink: 0;
-    padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--color-gray-border);
+    padding: var(--space-1) var(--space-1);
+    /* border: 1px solid var(--color-gray-border); */
+    border: none;
     border-radius: var(--radius-md);
-    background: var(--color-white);
-    color: var(--color-gray-secondary);
+    background: #3C3B3918;
+    color: #3C3B39cc;
     font: inherit;
     font-size: var(--text-xs);
     letter-spacing: var(--tracking-xs);
@@ -889,12 +892,11 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-3);
-    margin: calc(-1 * var(--space-2) - 1px) 0;
-    border: 1px solid var(--color-gray-border);
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    /* border: 1px solid var(--color-gray-border); */
     border-radius: var(--radius-md);
-    background: var(--color-white);
+    background: #DEDFDB;
     transition: border-color 0.15s;
     min-width: 0;
   }

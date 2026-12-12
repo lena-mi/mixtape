@@ -145,7 +145,15 @@ export const actions: Actions = {
     if (!tapeId) return fail(400, { error: 'No active tape' })
     const coverUrl = (data.get('cover_url') as string).trim() || null
     const coverPosition = (data.get('cover_position') as string).trim() || null
-    await supabaseAdmin.from('tapes').update({ cover_url: coverUrl, cover_position: coverPosition }).eq('id', tapeId)
+    const { error: updateError } = await supabaseAdmin
+      .from('tapes')
+      .update({ cover_url: coverUrl, cover_position: coverPosition })
+      .eq('id', tapeId)
+    if (updateError) {
+      console.error('[updateCover] update failed:', updateError.message)
+      return fail(500, { error: 'Could not save the J-card image' })
+    }
+    return { success: true }
   },
 
   share: async ({ request, cookies }) => {

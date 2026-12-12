@@ -148,7 +148,7 @@ body::before {
 /*
  * .btn          — base, shared styles
  * .btn-primary  — filled black
- * .btn-outline  — white bg, black border; fills on hover
+ * .btn-secondary — muted fill for less prominent actions
  */
 
 .btn {
@@ -187,15 +187,14 @@ body::before {
   border-color: #222;
 }
 
-.btn-outline {
-  background: var(--color-white);
+.btn-secondary {
+  background: #3C3B3918;
   color: var(--color-black);
-  border-color: var(--color-black);
+  border-color: transparent;
 }
 
-.btn-outline:hover:not(:disabled) {
-  background: var(--color-black);
-  color: var(--color-white);
+.btn-secondary:hover:not(:disabled) {
+  background: #3C3B3930;
 }
 
 /* Icon-only square variant */
@@ -207,5 +206,4 @@ body::before {
 /* ─────────────────────────────────────────
    Player controls
    ───────────────────────────────────────── */
-
 

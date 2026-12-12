@@ -8,6 +8,7 @@
   import cassette from '$lib/assets/Casette-empty.png'
   import sideAImage from '$lib/assets/img/side-a.webp'
   import sideBImage from '$lib/assets/img/side-b.webp'
+  import esc from '$lib/assets/icons/esc.svg'
 
   const SIDE_LIMIT = 2700
 
@@ -26,13 +27,76 @@
   let coverPosX = $state(initX)
   let coverPosY = $state(initY)
 
+  let coverDialogOpen = $state(false)
+  let coverDialog: HTMLDialogElement
+  let coverCloseAngle = $state(0)
+  let coverCloseAnimating = false
+  let draftCoverUrl = $state('')
+  let draftCoverPosX = $state(50)
+  let draftCoverPosY = $state(50)
+  let coverSaving = $state(false)
+  let coverError = $state('')
   let coverDrag = $state<{ startX: number; startY: number; posX: number; posY: number } | null>(null)
 
+  $effect(() => {
+    if (!coverDialog) return
+    if (coverDialogOpen && !coverDialog.open) coverDialog.showModal()
+    else if (!coverDialogOpen && coverDialog.open) coverDialog.close()
+  })
+
+  $effect(() => {
+    if (!coverDialogOpen) return
+
+    const root = document.documentElement
+    const previousRootOverflow = root.style.overflow
+    const previousBodyOverflow = document.body.style.overflow
+    root.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+
+    return () => {
+      root.style.overflow = previousRootOverflow
+      document.body.style.overflow = previousBodyOverflow
+    }
+  })
+
+  function openCoverDialog() {
+    draftCoverUrl = coverUrl
+    draftCoverPosX = coverPosX
+    draftCoverPosY = coverPosY
+    coverError = ''
+    coverDialogOpen = true
+  }
+
+  function closeCoverDialog() {
+    coverDrag = null
+    coverDialogOpen = false
+  }
+
+  function spinCoverClose() {
+    if (coverCloseAnimating) return
+    coverCloseAnimating = true
+    const start = coverCloseAngle
+    const end = start + 90
+    const duration = 380
+    const startedAt = performance.now()
+    function tick(now: number) {
+      const progress = Math.min((now - startedAt) / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      coverCloseAngle = start + eased * 90
+      if (progress < 1) requestAnimationFrame(tick)
+      else {
+        coverCloseAngle = end
+        coverCloseAnimating = false
+      }
+    }
+    requestAnimationFrame(tick)
+  }
+
   function onCoverPointerDown(e: PointerEvent) {
-    if (!coverUrl) return
+    if (!draftCoverUrl) return
     e.preventDefault()
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    coverDrag = { startX: e.clientX, startY: e.clientY, posX: coverPosX, posY: coverPosY }
+    coverDrag = { startX: e.clientX, startY: e.clientY, posX: draftCoverPosX, posY: draftCoverPosY }
   }
 
   function onCoverPointerMove(e: PointerEvent) {
@@ -40,22 +104,56 @@
     const el = e.currentTarget as HTMLElement
     const dx = e.clientX - coverDrag.startX
     const dy = e.clientY - coverDrag.startY
-    coverPosX = Math.max(0, Math.min(100, coverDrag.posX - (dx / el.offsetWidth) * 100))
-    coverPosY = Math.max(0, Math.min(100, coverDrag.posY - (dy / el.offsetHeight) * 100))
+    draftCoverPosX = Math.max(0, Math.min(100, coverDrag.posX - (dx / el.offsetWidth) * 100))
+    draftCoverPosY = Math.max(0, Math.min(100, coverDrag.posY - (dy / el.offsetHeight) * 100))
   }
 
   function onCoverPointerUp() {
-    if (!coverDrag) return
     coverDrag = null
-    saveCover()
   }
 
   async function saveCover() {
+    if (coverSaving || !draftCoverUrl.trim()) return
+    coverSaving = true
+    coverError = ''
     const formData = new FormData()
     formData.append('tape_id', data.tape.id)
-    formData.append('cover_url', coverUrl)
-    formData.append('cover_position', `${coverPosX}% ${coverPosY}%`)
-    await fetch('?/updateCover', { method: 'POST', body: formData })
+    formData.append('cover_url', draftCoverUrl.trim())
+    formData.append('cover_position', `${draftCoverPosX}% ${draftCoverPosY}%`)
+    try {
+      const response = await fetch('?/updateCover', { method: 'POST', body: formData })
+      if (!response.ok) throw new Error('Could not save the J-card image. Please try again.')
+      coverUrl = draftCoverUrl.trim()
+      coverPosX = draftCoverPosX
+      coverPosY = draftCoverPosY
+      closeCoverDialog()
+    } catch (e) {
+      coverError = e instanceof Error ? e.message : 'Could not save the J-card image. Please try again.'
+    } finally {
+      coverSaving = false
+    }
+  }
+
+  async function deleteCover() {
+    if (coverSaving || !coverUrl) return
+    coverSaving = true
+    coverError = ''
+    const formData = new FormData()
+    formData.append('tape_id', data.tape.id)
+    formData.append('cover_url', '')
+    formData.append('cover_position', '')
+    try {
+      const response = await fetch('?/updateCover', { method: 'POST', body: formData })
+      if (!response.ok) throw new Error('Could not delete the J-card image. Please try again.')
+      coverUrl = ''
+      coverPosX = 50
+      coverPosY = 50
+      closeCoverDialog()
+    } catch (e) {
+      coverError = e instanceof Error ? e.message : 'Could not delete the J-card image. Please try again.'
+    } finally {
+      coverSaving = false
+    }
   }
 
   type Side = 'a' | 'b'
@@ -160,7 +258,12 @@
     })
   }
 
-  async function handleCommit(slotKey: number, url: string, side: Side, hint?: CommitHint): Promise<{ title: string }> {
+  async function handleCommit(
+    slotKey: number,
+    url: string,
+    side: Side,
+    hint?: CommitHint
+  ): Promise<{ title: string }> {
     let title = ''
     let storagePath = ''
     let sourceUrl = url
@@ -365,16 +468,7 @@
   </header>
 
   <div class="cassette-preview">
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="cassette-frame"
-      class:cover-draggable={!!coverUrl}
-      class:cover-dragging={!!coverDrag}
-      onpointerdown={onCoverPointerDown}
-      onpointermove={onCoverPointerMove}
-      onpointerup={onCoverPointerUp}
-      onpointercancel={onCoverPointerUp}
-    >
+    <div class="cassette-frame">
       <img src={cassette} alt="Cassette tape" class="cassette-img" />
       {#if coverUrl}
         <img
@@ -385,19 +479,81 @@
           draggable="false"
         />
       {/if}
+      <button
+        class="cover-edit-btn"
+        type="button"
+        onclick={openCoverDialog}
+        aria-label={coverUrl ? 'Edit J-card image' : 'Add J-card image'}
+        title={coverUrl ? 'Edit J-card image' : 'Add J-card image'}
+      >
+        {#if coverUrl}
+          <span>edit</span>
+        {:else}
+          <span>+img</span>
+        {/if}
+      </button>
     </div>
-    <label class="cover-label">
-      J-card picture
+  </div>
+
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
+  <dialog
+    class="cover-dialog"
+    bind:this={coverDialog}
+    onclose={() => (coverDialogOpen = false)}
+    onclick={(e) => { if (e.target === coverDialog) closeCoverDialog() }}
+  >
+    <button
+      class="cover-dialog-close"
+      type="button"
+      onclick={closeCoverDialog}
+      onmouseenter={spinCoverClose}
+      aria-label="Close J-card editor"
+    ><img src={esc} alt="" style="transform: rotate({coverCloseAngle}deg)" /></button>
+    <div class="cover-dialog-content">
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        class="cover-dialog-preview"
+        class:cover-draggable={!!draftCoverUrl}
+        class:cover-dragging={!!coverDrag}
+        onpointerdown={onCoverPointerDown}
+        onpointermove={onCoverPointerMove}
+        onpointerup={onCoverPointerUp}
+        onpointercancel={onCoverPointerUp}
+        aria-label="Drag to position the J-card image"
+      >
+        <img src={cassette} alt="" class="cassette-img" />
+        {#if draftCoverUrl}
+          <img
+            src={draftCoverUrl}
+            alt="J-card crop preview"
+            class="cover-img"
+            style="object-position: {draftCoverPosX}% {draftCoverPosY}%"
+            draggable="false"
+          />
+        {/if}
+      </div>
+      <label class="cover-dialog-label" for="cover-url">J-card picture</label>
       <input
+        id="cover-url"
         class="input cover-url-input"
         type="url"
         placeholder="Paste a link to any image"
-        bind:value={coverUrl}
-        onblur={saveCover}
-        onkeydown={(e) => e.key === 'Enter' && saveCover()}
+        bind:value={draftCoverUrl}
+        oninput={() => (coverError = '')}
       />
-    </label>
-  </div>
+      {#if coverError}
+        <p class="cover-error" role="alert">{coverError}</p>
+      {/if}
+      <div class="cover-dialog-actions">
+        <button class="btn btn-secondary" type="button" onclick={deleteCover} disabled={!coverUrl || coverSaving}>
+          Delete
+        </button>
+        <button class="btn btn-primary" type="button" onclick={saveCover} disabled={!draftCoverUrl.trim() || coverSaving}>
+          {coverSaving ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+    </div>
+  </dialog>
 
   <div class="sides">
     {#each (['a', 'b'] as Side[]) as side (side)}
@@ -462,7 +618,7 @@
               <div class="drop-zone" class:active={dropIndex === slots.length}></div>
             {/if}
           </div>
-          <button class="btn btn-outline add-btn" onclick={() => addSlot(side)}>+ Track</button>
+          <button class="btn btn-secondary add-btn" onclick={() => addSlot(side)}>+ Track</button>
         </div>
       </div>
     {/each}
@@ -553,9 +709,6 @@
     width: 100%;
   }
 
-  .cassette-frame.cover-draggable { cursor: grab; }
-  .cassette-frame.cover-dragging  { cursor: grabbing; }
-
   .cassette-img {
     width: 100%;
     height: auto;
@@ -564,28 +717,154 @@
     filter: drop-shadow(2px 4px 6px rgba(73, 68, 61, 0.3));
   }
 
+  .cover-edit-btn {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 1rem;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    width: 5rem;
+    height: 5rem;
+    padding: 0.8rem;
+    border: 0;
+    border-radius: 0.2rem;
+    background:  #c0a3e0;
+    color: var(--color-black);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+
+  .cover-edit-btn span{
+    rotate: -45deg;
+  }
+
+  .cover-edit-btn:hover {
+    background: rgb(163, 123, 207);
+  }
+
+  .cover-edit-btn:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: -4px;
+  }
+
   .cover-img {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 470px;
-    height: 286px;
+    width: 94%;
+    height: 90%;
     object-fit: cover;
     mix-blend-mode: multiply;
   }
 
-  .cover-label {
-    width: 100%;
-    max-width: 500px;
+  .cover-dialog {
+    position: fixed;
+    inset: 1.5rem 0;
+    width: min(57.5rem, 100vw);
+    height: calc(100dvh - 3rem);
+    max-width: 100vw;
+    max-height: none;
+    margin: 0 auto;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-white);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .cover-dialog::backdrop {
+    background: rgb(0 0 0 / 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .cover-dialog-close {
+    position: fixed;
+    top: 1.5rem;
+    right: 2.25rem;
+    z-index: 10;
+    background: none;
+    border: none;
+    cursor: pointer;
+    opacity: 0.7;
+    padding: 0.25rem 0.5rem;
+    transition: opacity 0.15s;
+  }
+
+  .cover-dialog-close img {
+    display: block;
+    filter: invert(1) sepia(1) saturate(0) brightness(10);
+    opacity: 0.7;
+    transition: opacity 0.15s;
+  }
+
+  .cover-dialog-close:hover img {
+    opacity: 1;
+  }
+
+  .cover-dialog-content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-3);
+    width: min(100%, 31.25rem);
+    margin: 3.5rem auto 1.5rem;
+  }
+
+  .cover-dialog-preview {
+    position: relative;
+    width: 100%;
+    margin-bottom: var(--space-4);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .cover-dialog-preview.cover-draggable { cursor: grab; }
+  .cover-dialog-preview.cover-dragging { cursor: grabbing; }
+
+  .cover-dialog-preview .cassette-img {
+    pointer-events: none;
+  }
+
+  .cover-dialog-preview .cover-img {
+    pointer-events: none;
+  }
+
+  .cover-dialog-label {
+    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    font-weight: 700;
     letter-spacing: var(--tracking-xs);
     text-transform: uppercase;
-    color: var(--color-gray-muted);
+    color: var(--color-white);
+  }
+
+  .cover-dialog-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .cover-error {
+    color: #ffb4b4;
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 600px) {
+    .cover-dialog-close {
+      top: 0.75rem;
+      right: 0.75rem;
+    }
+
+    .cover-dialog-content {
+      margin-top: 3rem;
+    }
   }
 
 
@@ -615,7 +894,7 @@
   .side-time {
     position: absolute;
     top: 50%;
-    right: var(--space-2);
+    right: var(--space-8);
     transform: translateY(-50%);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -626,7 +905,7 @@
     gap: 4px;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-md);
-    background: rgb(255 255 255 / 0.72);
+    /* background: rgb(255 255 255 / 0.72); */
   }
 
   .side-time.near-full {
@@ -702,17 +981,17 @@
 
   .slot-delete {
     position: absolute;
-    right: calc(-1 * (var(--space-3) + var(--space-8)));
+    right: calc(-1 * (var(--space-3) + var(--space-4)));
     top: 50%;
     transform: translateY(-50%);
-    background: none;
-    border: 1px solid var(--color-gray-border);
+    background: #3C3B3918;
+    border: none;
     border-radius: var(--radius-md);
     cursor: pointer;
     font-size: var(--text-base);
-    color: var(--color-gray-muted);
-    width: var(--space-8);
-    height: var(--space-8);
+    color: #3C3B3955;
+    width: var(--space-6);
+    height: var(--space-6);
     display: flex;
     align-items: center;
     justify-content: center;
