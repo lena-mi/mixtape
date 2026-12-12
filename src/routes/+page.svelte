@@ -2,25 +2,43 @@
   import bgLoopVideo from '$lib/assets/bg_loop_web.mp4';
   import MetallicButton from '$lib/components/MetallicButton.svelte';
   import TapeButton from '$lib/components/TapeButton.svelte';
+  import { onMount } from 'svelte';
 
   let tapeName = $state('');
+  let visualsReady = $state(false);
+
+  onMount(() => {
+    const fallback = window.setTimeout(() => {
+      visualsReady = true;
+    }, 1800);
+
+    return () => window.clearTimeout(fallback);
+  });
+
+  function revealLanding() {
+    visualsReady = true;
+  }
 </script>
 
 <svelte:head>
   <title>Flip+Spin — Make someone a tape</title>
 </svelte:head>
 
-<div class="landing">
+<div class="landing" class:visuals-ready={visualsReady}>
   <div class="video-container">
     <div class="video-frame">
       <!-- svelte-ignore a11y_media_has_caption -->
-      <video autoplay muted loop playsinline class="video-bg">
+      <video autoplay muted loop playsinline class="video-bg" oncanplay={revealLanding} onerror={revealLanding}>
         <source src={bgLoopVideo} type="video/mp4" />
       </video>
     </div>
   </div>
 
   <div class="video-scrim"></div>
+
+  <div class="loading-indicator" class:loading-complete={visualsReady} role="status" aria-label="Loading">
+    <span>REC</span><span class="rec-indicator" aria-hidden="true"></span>
+  </div>
 
   <div class="hero-content">
     <p class="tagline">Where has <span>sincere </span><br class="mobile-break"><span> listening</span> gone?<br> Set the mood<br class="mobile-break"> and pass it along.</p>
@@ -49,7 +67,7 @@
     width: 100%;
     height: 100vh;
     margin-top: calc(-1 * var(--header-h));
-    background: #EDEBE3;
+    background: #1E1E1E;
     overflow: hidden;
     touch-action: none;
     overscroll-behavior: none;
@@ -87,6 +105,12 @@
     height: 100vh !important;
     transform: translate(-50%, -50%);
     object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+
+  .visuals-ready .video-bg {
+    opacity: 1;
   }
 
   .video-scrim {
@@ -95,6 +119,48 @@
     pointer-events: none;
     background: rgba(0, 0, 0, 0.4);
     mix-blend-mode: multiply;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+
+  .visuals-ready .video-scrim {
+    opacity: 1;
+  }
+
+  .loading-indicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transform: translate(-50%, -50%);
+    color: #f7f4ec;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-sm);
+    font-weight: 500;
+    text-transform: uppercase;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .loading-complete {
+    opacity: 0;
+  }
+
+  .rec-indicator {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #e3352b;
+    box-shadow: 0 0 10px #e3352b80;
+    animation: rec-blink 1s ease-in-out infinite;
+  }
+
+  @keyframes rec-blink {
+    50% { opacity: 0.25; }
   }
 
   .hero-content {
@@ -107,6 +173,26 @@
     flex-direction: column;
     align-items: center;
     gap: clamp(24px, 5vw, 40px);
+    opacity: 0;
+    transition: opacity 900ms ease 120ms;
+  }
+
+  .visuals-ready .hero-content {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .video-bg,
+    .video-scrim,
+    .loading-indicator,
+    .hero-content {
+      transition-duration: 0.01ms;
+      transition-delay: 0ms;
+    }
+
+    .rec-indicator {
+      animation: none;
+    }
   }
 
   .tagline {
